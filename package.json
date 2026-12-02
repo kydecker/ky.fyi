@@ -9,7 +9,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.23.0",
+      "version": "12.24.0",
       "onFail": "download"
     }
   },
@@ -53,20 +53,20 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@axe-core/playwright": "^4.14.0",
-    "@biomejs/biome": "^2.6.8",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.9",
     "@playwright/test": "^1.65.1",
     "@types/howler": "^2.2.13",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
-    "knip": "^6.47.0",
+    "knip": "^6.49.0",
     "nano-staged": "^1.0.2",
     "simple-git-hooks": "^2.14.0",
     "typescript": "^6.0.3",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.169.0"
   },
   "bugs": {
     "url": "https://github.com/kydecker/ky.fyi/issues"
