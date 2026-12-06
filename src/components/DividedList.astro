@@ -178,6 +178,40 @@ const rows = await Promise.all(
       rect.top + rect.height / 2 + scrollY,
     );
   });
+
+  // Without hover, the row crossing the middle of the viewport is the active one
+  const noHover = matchMedia("(hover: none)");
+  let activeRow: HTMLElement | undefined;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!noHover.matches) return;
+      for (const { target, isIntersecting } of entries) {
+        const row = target as HTMLElement;
+        if (isIntersecting && row !== activeRow) {
+          activeRow?.classList.remove("is-active");
+          row.classList.add("is-active");
+          activeRow = row;
+          const rect = row.getBoundingClientRect();
+          addPreview(
+            row,
+            rect.left + rect.width / 2 + scrollX,
+            rect.top + rect.height / 2 + scrollY,
+          );
+        } else if (!isIntersecting && row === activeRow) {
+          row.classList.remove("is-active");
+          activeRow = undefined;
+        }
+      }
+    },
+    { rootMargin: "-49% 0px -50% 0px" },
+  );
+
+  for (const row of document.querySelectorAll<HTMLElement>(
+    ".divided-list-item",
+  )) {
+    observer.observe(row);
+  }
 </script>
 
 <style is:global>
@@ -278,6 +312,10 @@ const rows = await Promise.all(
     line-height: inherit;
     font-weight: inherit;
     text-wrap: pretty;
+  }
+
+  .divided-list-item.is-active .divided-list-item-title {
+    font-weight: bold;
   }
 
   .divided-list-item-category,
