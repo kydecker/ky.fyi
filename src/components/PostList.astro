@@ -1,34 +1,26 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import Expandable from "./Expandable.astro";
-import PostLink from "./PostLink.astro";
+import DividedList from "./DividedList.astro";
+import DividedListItem from "./DividedListItem.astro";
+import { RelativeDate } from "./RelativeDate/RelativeDate";
 
 interface Props {
   posts: CollectionEntry<"posts">[];
-  cutoff?: number;
-  layout?: "grid" | "list";
 }
 
-const { posts, cutoff, layout = "list" } = Astro.props;
-const visible = cutoff ? posts.slice(0, cutoff) : posts;
-const hidden = cutoff ? posts.slice(cutoff) : [];
+const { posts } = Astro.props;
 ---
 
-<Expandable layout={layout} count={hidden.length} gap="var(--space-m)" divided>
-  <Fragment slot="visible">
-    {
-      visible.map((post) => (
-        <li>
-          <PostLink post={post} />
-        </li>
-      ))
-    }
-  </Fragment>
-  {
-    hidden.map((post) => (
-      <li>
-        <PostLink post={post} />
-      </li>
-    ))
-  }
-</Expandable>
+<DividedList>
+  {posts.map((post) => (
+    <DividedListItem
+      href={`/posts/${post.id}`}
+      title={post.data.title}
+      category={post.data.category}
+      previewImage={post.data.previewImage}
+      headingLevel={2}
+    >
+      <RelativeDate date={post.data.datePublished} client:visible />
+    </DividedListItem>
+  ))}
+</DividedList>

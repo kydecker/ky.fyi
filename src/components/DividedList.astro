@@ -1,0 +1,28 @@
+<ul class="divided-list">
+  <slot />
+</ul>
+
+<style>
+  .divided-list {
+    list-style: none;
+    padding: 0;
+
+    /* Rows pad themselves so the whole row is clickable; offset the outer edges */
+    margin-block: calc(var(--space-s) * -1);
+
+    > :global(*) {
+      position: relative;
+    }
+
+    /* Dividers sit one layer behind the preview pile (z-index -1), which in
+       turn sits behind the text */
+    > :global(* + *)::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      z-index: -2;
+      border-block-start: 1px solid var(--gray-a3);
+    }
+  }
+</style>
