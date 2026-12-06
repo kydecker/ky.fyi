@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import DividedList from "../DividedList.astro";
-import DividedListItem from "../DividedListItem.astro";
 
 interface Props {
   items: CollectionEntry<"projects">["data"][];
@@ -11,16 +10,14 @@ interface Props {
 const { items, headingLevel } = Astro.props;
 ---
 
-<DividedList>
-  {items.map((item) => (
-    <DividedListItem
-      href={item.url}
-      title={item.title}
-      category={item.category}
-      previewImage={item.previewImage}
-      headingLevel={headingLevel}
-    >
-      <time>{item.year}</time>
-    </DividedListItem>
-  ))}
-</DividedList>
+<DividedList
+  headingLevel={headingLevel}
+  items={items.map((item) => ({
+    href: item.url,
+    title: item.title,
+    category: item.category,
+    previewImage: item.previewImage,
+    date: String(item.year),
+    dateTime: String(item.year),
+  }))}
+/>
