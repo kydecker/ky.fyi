@@ -86,7 +86,6 @@ export const collections = {
         year: z.number(),
         url: z.url(),
         category: z.string(),
-        featured: z.boolean().optional(),
         previewImage: z
           .object({
             image: image(),

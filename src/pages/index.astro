@@ -6,13 +6,10 @@ import ProjectList from "../components/Home/ProjectList.astro";
 import PostList from "../components/PostList.astro";
 import Synth from "../components/Synth/Synth.astro";
 import { siteInfo } from "../constants/site-info";
-import { sortFeaturedFirst } from "../helpers/sortFeaturedFirst";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const projects = await getCollection("projects");
-const sortedProjects = projects
-  .map((project) => project.data)
-  .sort(sortFeaturedFirst);
+const projectData = projects.map((project) => project.data);
 
 const posts = await getCollection("posts");
 const sortedPosts = posts.sort(
@@ -46,7 +43,7 @@ const sortedPosts = posts.sort(
   <section>
     <Center>
       <h2>Projects</h2>
-      <ProjectList items={sortedProjects} />
+      <ProjectList items={projectData} />
     </Center>
   </section>
   <section>

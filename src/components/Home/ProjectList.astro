@@ -12,7 +12,7 @@ const { items, headingLevel } = Astro.props;
 
 <DividedList
   headingLevel={headingLevel}
-  items={items.map((item) => ({
+  items={items.toSorted((a, b) => b.year - a.year).map((item) => ({
     href: item.url,
     title: item.title,
     category: item.category,

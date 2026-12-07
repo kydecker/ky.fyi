@@ -1,6 +1,5 @@
 ---
 import { getImage } from "astro:assets";
-import { getRandomValueBetween } from "../helpers/getRandomValueBetween";
 
 interface DividedListEntry {
   href: string;
@@ -20,155 +19,103 @@ interface Props {
 const { items, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}` as const;
 const rows = await Promise.all(
-  items.map(async (item) => ({
+  items.map(async (item, index) => ({
     ...item,
+    isRepeatedDate: item.date === items[index - 1]?.date,
     previewSrc: item.previewImage
-      ? (await getImage({ src: item.previewImage.image, width: 480 })).src
+      ? (await getImage({ src: item.previewImage.image, width: 640 })).src
       : undefined,
-    rotation: `${getRandomValueBetween(-3, 3)}deg`,
   })),
 );
 ---
 
 <ul class="divided-list">
-  {rows.map((row) => (
-    <li class="divided-list-item">
-      <a href={row.href} class="divided-list-item-link">
-        <Heading class="divided-list-item-title">{row.title}</Heading>
-        <span class="divided-list-item-category">{row.category}</span>
-        <time class="divided-list-item-meta" datetime={row.dateTime}>{row.date}</time>
-      </a>
-      {row.previewSrc && (
-        <span
-          class="divided-list-item-preview"
-          style={{ "--rotation": row.rotation }}
-          aria-hidden="true"
-        >
-          <img src={row.previewSrc} alt="" loading="lazy" decoding="async" />
-        </span>
-      )}
-    </li>
-  ))}
+  {
+    rows.map((row) => (
+      <li class="divided-list-item">
+        <a href={row.href} class="divided-list-item-link">
+          <Heading class="divided-list-item-title">{row.title}</Heading>
+          <span class="divided-list-item-category">{row.category}</span>
+          <time
+            class:list={[
+              "divided-list-item-meta",
+              { "is-repeated": row.isRepeatedDate },
+            ]}
+            datetime={row.dateTime}
+          >
+            {row.date}
+          </time>
+        </a>
+        {row.previewSrc && (
+          <span class="divided-list-item-preview" aria-hidden="true">
+            <img src={row.previewSrc} alt="" loading="lazy" />
+          </span>
+        )}
+      </li>
+    ))
+  }
 </ul>
 
 <script>
-  const VISUAL_CENTER_LINE = "-42% 0px -57% 0px";
-  const noHover = matchMedia("(hover: none)");
+  /** Gap from the pointer, and the least distance kept from screen edges */
+  const OFFSET = 16;
 
-  // Lets the page clip previews that extend past its edges
-  document.documentElement.classList.add("has-divided-list");
+  /** Matches the CSS that shows previews */
+  const canPreview = matchMedia("(hover: hover) and (pointer: fine)");
 
-  const rowFrom = (target: EventTarget | null) =>
-    target instanceof Element
-      ? target.closest<HTMLElement>(".divided-list-item")
-      : null;
+  let active: HTMLElement | null = null;
 
-  const activeRow = () =>
-    document.querySelector<HTMLElement>(".divided-list-item.is-active");
+  const previewFrom = (target: EventTarget | null) =>
+    (target instanceof Element &&
+      target
+        .closest(".divided-list-item")
+        ?.querySelector<HTMLElement>(".divided-list-item-preview")) ||
+    null;
 
-  const setActive = (row: HTMLElement | null) => {
-    const current = activeRow();
-    if (current === row) return;
-    current?.classList.remove("is-active");
-    row?.classList.add("is-active");
+  /** Above-right of the pointer, pushed on screen; flips below only if
+      there's no room above, since pushing down would cover the pointer */
+  const place = (preview: HTMLElement, x: number, y: number) => {
+    const { offsetWidth: width, offsetHeight: height } = preview;
+    const left = Math.max(
+      OFFSET,
+      Math.min(x + OFFSET, innerWidth - OFFSET - width),
+    );
+    const above = y - OFFSET - height;
+    const top =
+      above >= OFFSET
+        ? above
+        : Math.min(y + OFFSET, innerHeight - OFFSET - height);
+    preview.style.translate = `${left}px ${top}px`;
   };
 
-  /** Centers the preview on the pointer, or on the row when cleared */
-  const followPointer = (row: HTMLElement, event?: PointerEvent) => {
-    const rect = row.getBoundingClientRect();
-    row.style.setProperty("--x", event ? `${event.clientX - rect.left}px` : null);
-    row.style.setProperty("--y", event ? `${event.clientY - rect.top}px` : null);
+  const show = (preview: HTMLElement | null) => {
+    if (preview === active) return;
+    active?.classList.remove("is-active");
+    preview?.classList.add("is-active");
+    active = preview;
   };
 
-  const clearIfActive = (row: HTMLElement | null) => {
-    if (row && row === activeRow()) setActive(null);
-  };
-
-  // Taps navigate away immediately, so only track hovering pointers
   document.addEventListener("pointerover", (event) => {
-    if (event.pointerType === "touch") return;
-    const row = rowFrom(event.target);
-    if (!row) return;
-    followPointer(row, event);
-    setActive(row);
+    if (!canPreview.matches) return;
+    const preview = previewFrom(event.target);
+    if (preview && preview !== active) {
+      place(preview, event.clientX, event.clientY);
+    }
+    show(preview);
   });
 
+  // pointerover switches rows, so the active preview is always the hovered one
   document.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch") return;
-    const row = rowFrom(event.target);
-    if (row && row === activeRow()) followPointer(row, event);
+    if (active) place(active, event.clientX, event.clientY);
   });
 
   document.addEventListener("pointerout", (event) => {
-    if (event.pointerType === "touch") return;
-    if (!rowFrom(event.relatedTarget)) clearIfActive(rowFrom(event.target));
-  });
-
-  document.addEventListener("focusin", (event) => {
-    const target = event.target as Element;
-    const row = rowFrom(target);
-    if (!row || !target.matches(":focus-visible")) return;
-    followPointer(row);
-    setActive(row);
-  });
-
-  document.addEventListener("focusout", (event) => {
-    if (!rowFrom(event.relatedTarget)) clearIfActive(rowFrom(event.target));
-  });
-
-  // Without hover, the row crossing the visual center is active. Adjacent
-  // rows can share the band, so the current row holds on until it leaves,
-  // rather than flipping back and forth at the boundary
-  const inBand = new Set<HTMLElement>();
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        const row = target as HTMLElement;
-        if (isIntersecting) inBand.add(row);
-        else inBand.delete(row);
-      }
-      const current = activeRow();
-      setActive(
-        current && inBand.has(current)
-          ? current
-          : (inBand.values().next().value ?? null),
-      );
-    },
-    { rootMargin: VISUAL_CENTER_LINE },
-  );
-
-  const observeRows = () => {
-    observer.disconnect();
-    inBand.clear();
-    if (!noHover.matches) return;
-    for (const row of document.querySelectorAll<HTMLElement>(
-      ".divided-list-item",
-    )) {
-      observer.observe(row);
-    }
-  };
-
-  observeRows();
-  noHover.addEventListener("change", () => {
-    setActive(null);
-    observeRows();
+    if (active && !previewFrom(event.relatedTarget)) show(null);
   });
 </script>
 
-<style is:global>
-  /* Set on both so body clips itself; alone, it would pass to the viewport
-     as scrollable hidden */
-  .has-divided-list,
-  .has-divided-list body {
-    overflow-x: clip;
-  }
-</style>
-
 <style>
-  /* Layers, bottom to top: dividers and focus ring, preview, row text */
   .divided-list {
-    isolation: isolate;
     list-style: none;
     padding: 0;
 
@@ -176,151 +123,119 @@ const rows = await Promise.all(
     margin-block: calc(var(--space-s) * -1);
   }
 
-  .divided-list-item {
-    --inset: var(--space-m);
-    /* Like link hover: instant on, slow off */
-    --fade: 0.6s;
-
-    position: relative;
-
-    /* Edge to edge on small screens */
-    @media (width < 640px) {
-      --inset: var(--space-xl);
-    }
-
-    &.is-active {
-      --fade: 0s;
-    }
-
-    & + &::before {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      top: 0;
-      z-index: -2;
-      border-block-start: 1px solid var(--gray-a3);
-    }
-
-    /* Focus ring, moved off the link so it sits behind the preview */
-    &::after {
-      content: "";
-      position: absolute;
-      inset-block: 0;
-      inset-inline: calc(var(--inset) * -1);
-      z-index: -2;
-      pointer-events: none;
-    }
-
-    &:has(.divided-list-item-link:focus-visible)::after {
-      outline: var(--gray-12) solid 3px;
-      outline-offset: 3px;
-    }
-  }
-
+  /* One line: date, title, dot leader, category. Stacked on small screens:
+     date and category over the title */
   .divided-list-item-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 6.5em 5.5em;
-    align-items: baseline;
-    gap: var(--space-s);
+    display: flex;
+    align-items: last baseline;
     padding-block: var(--space-s);
-    padding-inline: var(--inset);
-    margin-inline: calc(var(--inset) * -1);
     text-decoration: none;
     color: inherit;
-    outline: none;
-    transition: opacity var(--fade) ease-out;
+    /* Adds opacity to the global link transition, which brightens the
+       active row instantly and fades everything else slowly */
+    transition-property: color, text-decoration-color, font-weight, opacity;
 
-    .divided-list:has(.is-active) .divided-list-item:not(.is-active) & {
+    .divided-list:has(:focus-visible) &:not(:focus-visible) {
       opacity: 0.4;
     }
 
-    @media (width < 640px) {
-      grid-template-columns: auto minmax(0, 1fr);
-      row-gap: 0;
-
-      .divided-list-item-title {
-        grid-column: 1 / -1;
+    @media (hover: hover) {
+      .divided-list:has(.divided-list-item-link:hover) &:not(:hover) {
+        opacity: 0.4;
       }
+    }
 
-      .divided-list-item-meta {
-        text-align: start;
+    @media (width < 640px) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      column-gap: var(--space-m);
+    }
+  }
+
+  .divided-list-item-title {
+    flex: 1;
+    min-width: 0;
+    font-size: inherit;
+    line-height: var(--line-height-tight);
+    font-weight: inherit;
+    text-wrap: pretty;
+
+    @media (width < 640px) {
+      grid-row: 2;
+      grid-column: 2;
+      margin-block-start: var(--space-2xs);
+    }
+
+    /* Dot leader, like a table of contents: follows the last word, and is
+       clipped at the title's edge. Its negative margin cancels its width, so
+       it never affects wrapping. Being empty, its bottom edge sits on the
+       baseline */
+    @media (width >= 640px) {
+      overflow-x: clip;
+      margin-inline-end: var(--space-xs);
+
+      &::after {
+        content: "";
+        display: inline-block;
+        width: 100vw;
+        margin-inline: var(--space-xs) calc(-100vw - var(--space-xs));
+        border-block-end: 2px dotted var(--gray-a6);
       }
     }
   }
 
-  /* Faded backdrop behind the row text: follows the pointer, centered on the
-     row for keyboard focus, and pinned right without hover */
+  /* Pointer devices only; follows the pointer, placed by the script */
   .divided-list-item-preview {
-    --width: min(320px, 60vw);
+    display: none;
 
-    position: absolute;
-    left: var(--x, 50%);
-    top: var(--y, 50%);
-    z-index: -1;
-    width: var(--width);
-    aspect-ratio: 1.91 / 1;
-    translate: -50% -50%;
-    rotate: var(--rotation);
-    /* Opaque backing so the dividers don't show through the faded image */
-    background-color: var(--gray-2);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s ease-out;
+    @media (hover: hover) and (pointer: fine) {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      width: min(320px, 40vw);
+      aspect-ratio: 1.91 / 1;
+      background-color: var(--gray-3);
+      box-shadow: var(--shadow-m);
+      pointer-events: none;
+      visibility: hidden;
 
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 0.96;
-      transition:
-        opacity 0.5s ease-out,
-        scale 0.5s ease-out;
-    }
-
-    @media (hover: none) {
-      left: auto;
-      /* Hangs slightly off the edge of the screen */
-      right: calc(var(--inset) * -1 - var(--width) * 0.15);
-      translate: 0 -50%;
-    }
-
-    .is-active & {
-      opacity: 1;
-      scale: 1;
-      transition-duration: 0.12s;
+      &.is-active {
+        visibility: visible;
+      }
     }
 
     img {
+      display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
-      opacity: 0.3;
-    }
-  }
-
-  /* Set on the title directly rather than inherited from the link, which
-     didn't animate on iOS Safari */
-  .divided-list-item-title {
-    font-size: inherit;
-    line-height: inherit;
-    font-weight: inherit;
-    text-wrap: pretty;
-    transition:
-      color var(--fade) ease-out,
-      font-weight var(--fade) ease-out;
-
-    .is-active & {
-      color: var(--gray-12);
-      font-weight: var(--font-weight-bold);
     }
   }
 
   .divided-list-item-category,
   .divided-list-item-meta {
     font-size: var(--step--1);
+    line-height: var(--line-height-tight);
     font-weight: var(--font-weight-normal);
     font-variant-numeric: tabular-nums;
+    color: var(--gray-11);
+    white-space: nowrap;
   }
 
   .divided-list-item-meta {
-    text-align: end;
+    order: -1;
+
+    @media (width >= 640px) {
+      padding-inline-end: var(--space-m);
+    }
+
+    /* Same as the row above: transparent rather than hidden, so it keeps its
+       space and is still read */
+    &.is-repeated {
+      color: transparent;
+    }
   }
 </style>

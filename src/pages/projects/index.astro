@@ -3,7 +3,6 @@ import { getCollection } from "astro:content";
 import Center from "../../components/Center.astro";
 import ProjectList from "../../components/Home/ProjectList.astro";
 import PageHeader from "../../components/PageHeader.astro";
-import { sortFeaturedFirst } from "../../helpers/sortFeaturedFirst";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const title = "Projects";
@@ -11,7 +10,7 @@ const description = "Websites, tools, and other things I've made.";
 
 const projects = await getCollection("projects");
 
-const feed = projects.map((project) => project.data).sort(sortFeaturedFirst);
+const feed = projects.map((project) => project.data);
 ---
 
 <BaseLayout title={title} description={description} includeFooter padBottom>
