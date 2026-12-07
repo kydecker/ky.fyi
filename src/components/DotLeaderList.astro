@@ -1,0 +1,208 @@
+---
+import { getImage } from "astro:assets";
+
+interface DotLeaderListEntry {
+  href: string;
+  title: string;
+  category: string;
+  previewImage?: { image: ImageMetadata };
+  date: string; // Visible date
+  dateTime: string; // Machine-readable date string for <time> element
+}
+
+interface Props {
+  items: DotLeaderListEntry[];
+  headingLevel?: 2 | 3;
+}
+
+const { items, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+const rows = await Promise.all(
+  items.map(async (item, index) => ({
+    ...item,
+    isRepeatedDate: item.date === items[index - 1]?.date,
+    previewSrc: item.previewImage
+      ? (await getImage({ src: item.previewImage.image, width: 640 })).src
+      : undefined,
+  })),
+);
+---
+
+<ul class="dot-leaders">
+  {rows.map((row) => (
+    <li>
+      <a href={row.href}>
+        <Heading>{row.title}</Heading>
+        <span>{row.category}</span>
+        <time
+          class:list={{ "is-repeated": row.isRepeatedDate }}
+          datetime={row.dateTime}
+        >
+          {row.date}
+        </time>
+      </a>
+      {row.previewSrc && <img src={row.previewSrc} alt="" loading="lazy" />}
+    </li>
+  ))}
+</ul>
+
+<script>
+  const OFFSET = 16;
+
+  const canPreview = matchMedia("(hover: hover) and (pointer: fine)");
+
+  let active: HTMLElement | null = null;
+
+  const previewFrom = (target: EventTarget | null) =>
+    (target instanceof Element &&
+      target
+        .closest(".dot-leaders li")
+        ?.querySelector<HTMLElement>(":scope > img")) ||
+    null;
+
+  const place = (preview: HTMLElement, x: number, y: number) => {
+    const { offsetWidth: width, offsetHeight: height } = preview;
+    const left = Math.max(
+      OFFSET,
+      Math.min(x + OFFSET, innerWidth - OFFSET - width),
+    );
+    const above = y - OFFSET - height;
+    const top =
+      above >= OFFSET
+        ? above
+        : Math.min(y + OFFSET, innerHeight - OFFSET - height);
+    preview.style.translate = `${left}px ${top}px`;
+  };
+
+  const show = (preview: HTMLElement | null) => {
+    if (preview === active) return;
+    active?.classList.remove("is-active");
+    preview?.classList.add("is-active");
+    active = preview;
+  };
+
+  document.addEventListener("pointerover", (event) => {
+    if (!canPreview.matches) return;
+    const preview = previewFrom(event.target);
+    if (preview && preview !== active) {
+      place(preview, event.clientX, event.clientY);
+    }
+    show(preview);
+  });
+
+  // pointerover switches rows, so the active preview is always the hovered one
+  document.addEventListener("pointermove", (event) => {
+    if (active) place(active, event.clientX, event.clientY);
+  });
+
+  document.addEventListener("pointerout", (event) => {
+    if (active && !previewFrom(event.relatedTarget)) show(null);
+  });
+</script>
+
+<style>
+  .dot-leaders {
+    list-style: none;
+    padding: 0;
+    margin-block: calc(var(--space-s) * -1);
+
+    a {
+      display: flex;
+      align-items: last baseline;
+      padding-block: var(--space-s);
+      text-decoration: none;
+      color: inherit;
+      transition-property: color, text-decoration-color, font-weight, opacity;
+
+      @media (width < 640px) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: baseline;
+        column-gap: var(--space-m);
+      }
+    }
+
+    &:has(:focus-visible) a:not(:focus-visible) {
+      opacity: 0.4;
+    }
+
+    @media (hover: hover) {
+      &:has(a:hover) a:not(:hover) {
+        opacity: 0.4;
+      }
+    }
+
+    :is(h2, h3) {
+      flex: 1;
+      min-width: 0;
+      font-size: inherit;
+      line-height: var(--line-height-tight);
+      font-weight: inherit;
+      text-wrap: pretty;
+
+      @media (width < 640px) {
+        grid-row: 2;
+        grid-column: 2;
+        margin-block-start: var(--space-2xs);
+      }
+
+      @media (width >= 640px) {
+        overflow-x: clip;
+        margin-inline-end: var(--space-xs);
+
+        &::after {
+          content: "";
+          display: inline-block;
+          width: 100vw;
+          margin-inline: var(--space-xs) calc(-100vw - var(--space-xs));
+          border-block-end: 2px dotted var(--gray-a6);
+        }
+      }
+    }
+
+    span,
+    time {
+      font-size: var(--step--1);
+      line-height: var(--line-height-tight);
+      font-weight: var(--font-weight-normal);
+      font-variant-numeric: tabular-nums;
+      color: var(--gray-11);
+      white-space: nowrap;
+    }
+
+    time {
+      order: -1;
+
+      @media (width >= 640px) {
+        padding-inline-end: var(--space-m);
+      }
+
+      &.is-repeated {
+        color: transparent;
+      }
+    }
+
+    li > img {
+      display: none;
+
+      @media (hover: hover) and (pointer: fine) {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 10;
+        width: min(320px, 40vw);
+        aspect-ratio: 1.91 / 1;
+        object-fit: cover;
+        background-color: var(--gray-3);
+        box-shadow: var(--shadow-m);
+        pointer-events: none;
+        visibility: hidden;
+
+        &.is-active {
+          visibility: visible;
+        }
+      }
+    }
+  }
+</style>

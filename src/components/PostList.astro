@@ -1,34 +1,22 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import Expandable from "./Expandable.astro";
-import PostLink from "./PostLink.astro";
+import DotLeaderList from "./DotLeaderList.astro";
 
 interface Props {
   posts: CollectionEntry<"posts">[];
-  cutoff?: number;
-  layout?: "grid" | "list";
 }
 
-const { posts, cutoff, layout = "list" } = Astro.props;
-const visible = cutoff ? posts.slice(0, cutoff) : posts;
-const hidden = cutoff ? posts.slice(cutoff) : [];
+const { posts } = Astro.props;
 ---
 
-<Expandable layout={layout} count={hidden.length} gap="var(--space-m)" divided>
-  <Fragment slot="visible">
-    {
-      visible.map((post) => (
-        <li>
-          <PostLink post={post} />
-        </li>
-      ))
-    }
-  </Fragment>
-  {
-    hidden.map((post) => (
-      <li>
-        <PostLink post={post} />
-      </li>
-    ))
-  }
-</Expandable>
+<DotLeaderList
+  headingLevel={2}
+  items={posts.map((post) => ({
+    href: `/posts/${post.id}`,
+    title: post.data.title,
+    category: post.data.category,
+    previewImage: post.data.previewImage,
+    date: String(post.data.datePublished.getUTCFullYear()),
+    dateTime: post.data.datePublished.toISOString(),
+  }))}
+/>
