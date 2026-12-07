@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import DividedList from "../DividedList.astro";
+import DotLeaderList from "../DotLeaderList.astro";
 
 interface Props {
   items: CollectionEntry<"projects">["data"][];
@@ -10,14 +10,16 @@ interface Props {
 const { items, headingLevel } = Astro.props;
 ---
 
-<DividedList
+<DotLeaderList
   headingLevel={headingLevel}
-  items={items.toSorted((a, b) => b.year - a.year).map((item) => ({
-    href: item.url,
-    title: item.title,
-    category: item.category,
-    previewImage: item.previewImage,
-    date: String(item.year),
-    dateTime: String(item.year),
-  }))}
+  items={items
+    .toSorted((a, b) => b.year - a.year)
+    .map((item) => ({
+      href: item.url,
+      title: item.title,
+      category: item.category,
+      previewImage: item.previewImage,
+      date: String(item.year),
+      dateTime: String(item.year),
+    }))}
 />

@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import DividedList from "./DividedList.astro";
+import DotLeaderList from "./DotLeaderList.astro";
 
 interface Props {
   posts: CollectionEntry<"posts">[];
@@ -9,7 +9,7 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
-<DividedList
+<DotLeaderList
   headingLevel={2}
   items={posts.map((post) => ({
     href: `/posts/${post.id}`,
