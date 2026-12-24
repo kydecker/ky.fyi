@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import DotLeaderList from "../DotLeaderList.astro";
 
 interface Props {
-  items: CollectionEntry<"projects">["data"][];
+  items: CollectionEntry<"projects">[];
   headingLevel?: 2 | 3;
 }
 
@@ -13,13 +13,12 @@ const { items, headingLevel } = Astro.props;
 <DotLeaderList
   headingLevel={headingLevel}
   items={items
-    .toSorted((a, b) => b.year - a.year)
-    .map((item) => ({
-      href: item.url,
-      title: item.title,
-      category: item.category,
-      previewImage: item.previewImage,
-      date: String(item.year),
-      dateTime: String(item.year),
+    .map(({ id, data }) => ({
+      href: `/projects/${id}`,
+      title: data.title,
+      category: data.category,
+      previewImage: data.previewImage,
+      date: String(data.year),
+      dateTime: String(data.year),
     }))}
 />

@@ -10,6 +10,8 @@ const paths = [
   "/now",
   "/posts",
   "/projects",
+  "/projects/genderswap",
+  "/projects/namesake",
   "/resume",
   "/webrings",
   "/404",

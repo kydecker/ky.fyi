@@ -1,7 +1,28 @@
-import { defineCollection } from "astro:content";
+import { defineCollection, type SchemaContext } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { lilypondLoader } from "astro-lilypond/loader";
+
+const projectInfo = (image: SchemaContext["image"]) =>
+  z.object({
+    timeline: z
+      .object({
+        start: z.string().regex(/\d{4}/, "Timeline needs a year"),
+        end: z.string().optional(),
+      })
+      .optional(),
+    roles: z.array(z.string()).optional(),
+    tech: z.array(z.string()).optional(),
+    collaborators: z
+      .array(
+        z.object({
+          name: z.string(),
+          img: image(),
+          url: z.url(),
+        }),
+      )
+      .optional(),
+  });
 
 export const collections = {
   posts: defineCollection({
@@ -25,29 +46,7 @@ export const collections = {
           "Research",
           "Development",
         ]),
-        projectInfo: z
-          .object({
-            timeline: z
-              .object({
-                start: z.string(),
-                end: z.string(),
-              })
-              .optional(),
-            roles: z.array(z.string()).optional(),
-            tech: z.array(z.string()).optional(),
-            website: z.url().optional(),
-            repo: z.string().optional(),
-            collaborators: z
-              .array(
-                z.object({
-                  name: z.string(),
-                  img: image(),
-                  url: z.url(),
-                }),
-              )
-              .optional(),
-          })
-          .optional(),
+        projectInfo: projectInfo(image).optional(),
       }),
   }),
 
@@ -76,23 +75,31 @@ export const collections = {
 
   projects: defineCollection({
     loader: glob({
-      pattern: "**/[^_]*.yml",
+      pattern: "**/[^_]*.{md,mdx}",
       base: "./src/content/projects",
     }),
     schema: ({ image }) =>
-      z.object({
-        title: z.string(),
-        description: z.string().optional(),
-        year: z.number(),
-        url: z.url(),
-        category: z.string(),
-        previewImage: z
-          .object({
-            image: image(),
-            alt: z.string(),
-          })
-          .optional(),
-      }),
+      z
+        .object({
+          title: z.string(),
+          description: z.string(),
+          url: z.url().optional(),
+          repo: z.string().optional(),
+          category: z.string(),
+          previewImage: z
+            .object({
+              image: image(),
+              alt: z.string(),
+            })
+            .optional(),
+          projectInfo: projectInfo(image).required({ timeline: true }),
+        })
+        .transform((project) => {
+          // End year, or start year if ongoing
+          const { start, end = "" } = project.projectInfo.timeline;
+          const year = `${start} ${end}`.match(/\d{4}/g)?.at(-1);
+          return { ...project, year: Number(year) };
+        }),
   }),
 
   webrings: defineCollection({

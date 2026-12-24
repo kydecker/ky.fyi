@@ -6,7 +6,7 @@ import ProjectInfoBlock from "./ProjectInfoBlock.astro";
 interface Props {
   timeline?: {
     start: string;
-    end: string;
+    end?: string;
   };
   roles?: string[];
   tech?: string[];
@@ -25,7 +25,8 @@ const { timeline, roles, tech, website, repo, collaborators } = Astro.props;
 <dl class="project-info">
   {timeline && (
     <ProjectInfoBlock title="Timeline">
-      {timeline.start}&hairsp;&ndash;&hairsp;{timeline.end}
+      {timeline.start}
+      {timeline.end && <>&hairsp;&ndash;&hairsp;{timeline.end}</>}
     </ProjectInfoBlock>
   )}
   {roles && (
@@ -68,7 +69,7 @@ const { timeline, roles, tech, website, repo, collaborators } = Astro.props;
     <ProjectInfoBlock title="Website">
       <ul>
         <li>
-          <a href={website}>{website.split("//")[1]}</a>
+          <a href={website}>{website.replace(/^https?:\/\/|\/$/g, "")}</a>
         </li>
       </ul>
     </ProjectInfoBlock>
