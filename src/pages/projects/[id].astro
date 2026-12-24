@@ -1,0 +1,58 @@
+---
+import { type CollectionEntry, render } from "astro:content";
+import { headingComponents } from "../../components/Headings";
+import Pagination from "../../components/Pagination.astro";
+import ProjectInfo from "../../components/ProjectInfo.astro";
+import { getSortedProjects } from "../../helpers/getSortedProjects";
+import ProseLayout from "../../layouts/ProseLayout.astro";
+
+export interface Props {
+  project: CollectionEntry<"projects">;
+  prev?: CollectionEntry<"projects">;
+  next?: CollectionEntry<"projects">;
+}
+
+export async function getStaticPaths() {
+  const projects = await getSortedProjects();
+
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      prev: projects[index + 1],
+      next: projects[index - 1],
+    },
+  }));
+}
+
+const { project, prev, next } = Astro.props;
+const {
+  title,
+  description,
+  url,
+  repo,
+  previewImage,
+  timeline,
+  roles,
+  tech,
+  collaborators,
+} = project.data;
+const { Content } = await render(project);
+---
+
+<ProseLayout
+  title={title}
+  description={description}
+  previewImage={previewImage}
+>
+  <ProjectInfo
+    timeline={timeline}
+    roles={roles}
+    collaborators={collaborators}
+    tech={tech}
+    website={url}
+    repo={repo}
+  />
+  <Content components={headingComponents} />
+  <Pagination prev={prev} next={next} slot="after-prose" />
+</ProseLayout>

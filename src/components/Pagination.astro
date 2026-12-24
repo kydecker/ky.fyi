@@ -1,0 +1,75 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+type Entry = CollectionEntry<"posts" | "projects">;
+
+interface Props {
+  prev?: Entry;
+  next?: Entry;
+}
+
+const { prev, next } = Astro.props;
+---
+
+<div class="pagination">
+  {prev && (
+    <a href={`/${prev.collection}/${prev.id}`} class="prev">
+      <span class="label">Previous</span>
+      <span class="title">{prev.data.title}</span>
+    </a>
+  )}
+  {next && (
+    <a href={`/${next.collection}/${next.id}`} class="next">
+      <span class="label">Next</span>
+      <span class="title">{next.data.title}</span>
+    </a>
+  )}
+</div>
+
+<style>
+  .pagination {
+    display: flex;
+    flex-direction: row;
+    margin-block-start: var(--space-3xl);
+    margin-inline: auto;
+    width: min(860px, calc(100% - var(--space-xl) * 2));
+    gap: var(--space-m);
+    border-block-start: 1px solid var(--gray-6);
+    padding-block-start: var(--space-xl);
+
+    a {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      row-gap: var(--space-xs);
+      line-height: var(--line-height-tight);
+      text-decoration: none;
+      text-wrap: balance;
+
+      &.prev {
+        align-items: flex-start;
+
+        .label::before {
+          content: "← ";
+          font-family: var(--font-system);
+        }
+      }
+
+      &.next {
+        align-items: flex-end;
+        text-align: right;
+
+        .label::after {
+          content: " →";
+          font-family: var(--font-system);
+        }
+      }
+
+      .label {
+        font-size: var(--step--2);
+        color: var(--gray-11);
+        font-weight: var(--font-weight-normal);
+      }
+    }
+  }
+</style>

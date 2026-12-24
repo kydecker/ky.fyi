@@ -93,9 +93,10 @@ export default defineConfig({
   ],
   redirects: {
     "/garden": "/",
-    "/projects/genderswap": "/posts/genderswap",
-    "/projects/boundaries-map": "/posts/boundaries-map",
-    "/projects/commonplace": "/posts/commonplace",
+    "/posts/genderswap": "/projects/genderswap",
+    "/posts/boundaries-map": "/projects/boundaries-map",
+    "/posts/commonplace": "/projects/commonplace",
+    "/posts/data-driven": "/projects/stylus",
     "/friends": "/webrings",
     "/cv": "/resume",
     "/downloads/eva-decker-resume.pdf": "/downloads/ky-decker-resume.pdf",
