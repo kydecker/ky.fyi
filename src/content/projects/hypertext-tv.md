@@ -7,11 +7,11 @@ category: Explorable
 previewImage:
   image: ./hypertext-tv.png
   alt: The Hypertext TV logo, HTTV for short.
-projectInfo:
-  timeline:
-    start: March 2025
-    end: Present
-  tech: ["Astro", "GLSL", "Howler.js", "Three.js", "TypeScript"]
+timeline:
+  start: March 2025
+  end: Present
+roles: ["Design", "Development"]
+tech: ["Astro", "GLSL", "Howler.js", "Three.js", "TypeScript"]
 ---
 
 Hypertext TV is a celebration of small, handmade games and sites. Sites air at a particular day and time each week. Come back at different times to see different sites.

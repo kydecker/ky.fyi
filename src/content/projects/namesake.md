@@ -7,12 +7,11 @@ category: Non-Profit
 previewImage:
   image: ./namesake.png
   alt: A purple background with a snail on a flower. "Your name is yours to change."
-projectInfo:
-  timeline:
-    start: May 2024
-    end: Present
-  roles: ["Leadership", "Strategy", "Branding", "Product Design", "Engineering"]
-  tech: ["Astro", "React", "React Aria", "TypeScript", "XState"]
+timeline:
+  start: May 2024
+  end: Present
+roles: ["Leadership", "Strategy", "Branding", "Product Design", "Development"]
+tech: ["Astro", "React", "React Aria", "TypeScript", "XState"]
 ---
 
 Namesake is a fiscally-sponsored non-profit that I run with a small group of others. We build open source tools and write guides to make it easier for trans people in the U.S. to navigate the legal name change process.

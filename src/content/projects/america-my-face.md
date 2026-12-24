@@ -7,10 +7,9 @@ category: Useless Web
 previewImage:
   image: ./america-my-face.png
   alt: Monique Heart on RuPaul's Drag Race makes a shocked expression.
-projectInfo:
-  timeline:
-    start: June 2018
-  tech: ["Astro"]
+timeline:
+  start: June 2018
+tech: ["Astro"]
 ---
 
 The longest domain name I own.

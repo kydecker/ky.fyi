@@ -7,10 +7,10 @@ category: Tool
 previewImage:
   image: ./lissajous.png
   alt: An orange Lissajous curve on a dark gray grid.
-projectInfo:
-  timeline:
-    start: March 2024
-  tech: ["Svelte", "SvelteKit", "Tweakpane", "TypeScript"]
+timeline:
+  start: March 2024
+roles: ["Design", "Development"]
+tech: ["Svelte", "SvelteKit", "Tweakpane", "TypeScript"]
 ---
 
 An SVG generator for [Lissajous curves](https://en.wikipedia.org/wiki/Lissajous_curve). Play with the frequency and phase for interesting results, then download an SVG to use elsewhere. Featured in [Codrops Collective No. 823](https://mailchi.mp/codrops/collective823-yxzi-1622956).

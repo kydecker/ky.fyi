@@ -7,10 +7,10 @@ category: Procedural Art
 previewImage:
   image: ./hypersensitive.png
   alt: Vibrant blocks of text obscure the words, 'It's all going to be okay.'
-projectInfo:
-  timeline:
-    start: February 2024
-  tech: ["Astro"]
+timeline:
+  start: February 2024
+roles: ["Design", "Development"]
+tech: ["Astro"]
 ---
 
 Everything is too much. A looping, generative meditation on overwhelm, autism, and synesthesia.

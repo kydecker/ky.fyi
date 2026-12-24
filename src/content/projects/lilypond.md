@@ -7,11 +7,11 @@ category: Integration
 previewImage:
   image: ./lilypond.png
   alt: Astro LilyPond - Text to SVG music notation for Astro
-projectInfo:
-  timeline:
-    start: July 2026
-    end: Present
-  tech: ["Astro", "LilyPond", "TypeScript"]
+timeline:
+  start: July 2026
+  end: Present
+roles: ["Design", "Development"]
+tech: ["Astro", "LilyPond", "TypeScript"]
 ---
 
 Render [LilyPond](https://lilypond.org) scores to images from Markdown or an [Astro](https://astro.build) component. Images are compiled at build time with zero client-side JavaScript, and alt text is generated from the score's title and composer.

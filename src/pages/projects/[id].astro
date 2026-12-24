@@ -26,8 +26,17 @@ export async function getStaticPaths() {
 }
 
 const { project, prev, next } = Astro.props;
-const { title, description, url, repo, previewImage, projectInfo } =
-  project.data;
+const {
+  title,
+  description,
+  url,
+  repo,
+  previewImage,
+  timeline,
+  roles,
+  tech,
+  collaborators,
+} = project.data;
 const { Content } = await render(project);
 ---
 
@@ -36,7 +45,14 @@ const { Content } = await render(project);
   description={description}
   previewImage={previewImage}
 >
-  <ProjectInfo {...projectInfo} website={url} repo={repo} />
+  <ProjectInfo
+    timeline={timeline}
+    roles={roles}
+    collaborators={collaborators}
+    tech={tech}
+    website={url}
+    repo={repo}
+  />
   <Content components={headingComponents} />
   <Pagination prev={prev} next={next} slot="after-prose" />
 </ProseLayout>

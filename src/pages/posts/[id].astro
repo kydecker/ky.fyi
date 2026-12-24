@@ -2,7 +2,6 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import { headingComponents } from "../../components/Headings";
 import Pagination from "../../components/Pagination.astro";
-import ProjectInfo from "../../components/ProjectInfo.astro";
 import ProseLayout from "../../layouts/ProseLayout.astro";
 
 export interface Props {
@@ -29,14 +28,7 @@ const { post, prev, next } = Astro.props;
 const { Content } = await render(post);
 
 const { data } = post;
-const {
-  title,
-  description,
-  previewImage,
-  projectInfo,
-  datePublished,
-  dateModified,
-} = data;
+const { title, description, previewImage, datePublished, dateModified } = data;
 ---
 
 <ProseLayout
@@ -46,7 +38,6 @@ const {
   datePublished={datePublished}
   dateModified={dateModified}
 >
-  {projectInfo && <ProjectInfo {...projectInfo} />}
   <Content components={headingComponents} />
   <Pagination prev={prev} next={next} slot="after-prose" />
 </ProseLayout>

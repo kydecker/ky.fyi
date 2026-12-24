@@ -1,28 +1,7 @@
-import { defineCollection, type SchemaContext } from "astro:content";
+import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { lilypondLoader } from "astro-lilypond/loader";
-
-const projectInfo = (image: SchemaContext["image"]) =>
-  z.object({
-    timeline: z
-      .object({
-        start: z.string().regex(/\d{4}/, "Timeline needs a year"),
-        end: z.string().optional(),
-      })
-      .optional(),
-    roles: z.array(z.string()).optional(),
-    tech: z.array(z.string()).optional(),
-    collaborators: z
-      .array(
-        z.object({
-          name: z.string(),
-          img: image(),
-          url: z.url(),
-        }),
-      )
-      .optional(),
-  });
 
 export const collections = {
   posts: defineCollection({
@@ -40,13 +19,11 @@ export const collections = {
           })
           .optional(),
         category: z.enum([
-          "Case Study",
           "Reflections",
           "Tutorial",
           "Research",
           "Development",
         ]),
-        projectInfo: projectInfo(image).optional(),
       }),
   }),
 
@@ -92,11 +69,25 @@ export const collections = {
               alt: z.string(),
             })
             .optional(),
-          projectInfo: projectInfo(image).required({ timeline: true }),
+          timeline: z.object({
+            start: z.string().regex(/\d{4}/, "Timeline needs a year"),
+            end: z.string().optional(),
+          }),
+          roles: z.array(z.string()).optional(),
+          tech: z.array(z.string()).optional(),
+          collaborators: z
+            .array(
+              z.object({
+                name: z.string(),
+                img: image(),
+                url: z.url(),
+              }),
+            )
+            .optional(),
         })
         .transform((project) => {
           // End year, or start year if ongoing
-          const { start, end = "" } = project.projectInfo.timeline;
+          const { start, end = "" } = project.timeline;
           const year = `${start} ${end}`.match(/\d{4}/g)?.at(-1);
           return { ...project, year: Number(year) };
         }),

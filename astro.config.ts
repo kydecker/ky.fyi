@@ -96,6 +96,7 @@ export default defineConfig({
     "/posts/genderswap": "/projects/genderswap",
     "/posts/boundaries-map": "/projects/boundaries-map",
     "/posts/commonplace": "/projects/commonplace",
+    "/posts/data-driven": "/projects/stylus",
     "/friends": "/webrings",
     "/cv": "/resume",
     "/downloads/eva-decker-resume.pdf": "/downloads/ky-decker-resume.pdf",

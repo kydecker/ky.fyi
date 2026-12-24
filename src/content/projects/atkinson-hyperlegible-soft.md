@@ -6,10 +6,9 @@ category: Font
 previewImage:
   image: ./atkinson-hyperlegible-soft.png
   alt: Atkinson Hyperlegible Soft
-projectInfo:
-  timeline:
-    start: April 2026
-  tech: ["Glyphs"]
+timeline:
+  start: April 2026
+tech: ["Glyphs.app"]
 ---
 
 A modified version of the Braille Institute's [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) which softens all sharp corners to better emulate the appearance of printed text. Designed for [Namesake](/projects/namesake) and licensed under the SIL Open Font License. Read more [on the Namesake blog](https://namesake.fyi/blog/atkinson-hyperlegible-soft).
