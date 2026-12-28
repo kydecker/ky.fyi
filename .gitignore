@@ -17,6 +17,7 @@ dist/
 .vercel
 .netlify
 .wrangler
+.cloudflare/
 _site/
 
 # Logs

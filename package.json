@@ -15,23 +15,24 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "wrangler types && astro check && astro build",
+    "build": "cf workers types && astro check && astro build",
     "build:only": "astro build",
     "preview": "astro preview",
-    "check": "astro check && biome check",
-    "check:fix": "astro check && biome check --write",
+    "check": "cf workers types && astro check && biome check",
+    "check:fix": "cf workers types && astro check && biome check --write",
     "test": "playwright test",
-    "check-links": "astro build && lychee --config .lychee.toml .",
+    "check-links": "astro build && lychee .cloudflare/output",
     "knip": "knip",
-    "db:seed:local": "wrangler d1 migrations apply guestbook --local && wrangler d1 execute guestbook --local --file=tests/fixtures/guestbook-seed.sql",
-    "deploy": "wrangler deploy",
-    "versions-upload": "wrangler versions upload"
+    "db:migrate:local": "cf d1 migrations apply 6d727414-70fc-4836-84c5-9e08b6ce2565 --local",
+    "db:seed:local": "pnpm db:migrate:local && pnpm db:migrate:local --dir tests/fixtures",
+    "deploy": "cf deploy --prebuilt",
+    "versions-upload": "cf workers versions create --prebuilt"
   },
   "simple-git-hooks": {
     "pre-commit": "./node_modules/.bin/nano-staged"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/mdx": "8.2.0",
     "@astrojs/react": "7.1.10",
@@ -60,13 +61,13 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "cf": "^1.4.0",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
     "knip": "^6.57.0",
     "nano-staged": "^1.0.2",
     "simple-git-hooks": "^2.14.0",
-    "typescript": "^6.0.3",
-    "wrangler": "^4.176.0"
+    "typescript": "^6.0.3"
   },
   "bugs": {
     "url": "https://github.com/kydecker/ky.fyi/issues"
