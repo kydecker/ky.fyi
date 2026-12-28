@@ -21,7 +21,7 @@
     "check": "cf workers types && astro check && biome check",
     "check:fix": "cf workers types && astro check && biome check --write",
     "test": "playwright test",
-    "check-links": "astro build && lychee .cloudflare/output",
+    "check-links": "astro build && lychee .cloudflare/output README.md",
     "knip": "knip",
     "db:migrate:local": "cf d1 migrations apply 6d727414-70fc-4836-84c5-9e08b6ce2565 --local",
     "db:seed:local": "pnpm db:migrate:local && pnpm db:migrate:local --dir tests/fixtures",
