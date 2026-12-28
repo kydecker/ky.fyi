@@ -20,23 +20,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Build URL list from live sitemap
-        run: |
-          set -euo pipefail
-          curl -sf https://ky.fyi/sitemap-index.xml \
-            | grep -oE '<loc>[^<]+</loc>' | sed -E 's#</?loc>##g' \
-            | while read -r sitemap; do
-                curl -sf "$sitemap" | grep -oE '<loc>[^<]+</loc>' | sed -E 's#</?loc>##g'
-              done > urls.txt
-          echo "README.md" >> urls.txt
-          cat urls.txt
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js with pnpm cache
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm i
+
+      # Check the build, since fetching the live sitemap fails on GitHub runners.
+      - name: Build site
+        run: pnpm exec astro build
 
       - name: Run Lychee
         id: lychee
         continue-on-error: true
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: "--no-progress --accept-timeouts --files-from urls.txt"
+          args: "--no-progress .cloudflare/output README.md"
 
       - name: Create Issue From File
         if: steps.lychee.outputs.exit_code != 0
