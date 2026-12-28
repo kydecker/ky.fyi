@@ -97,13 +97,13 @@ export const NotecardComposer = () => {
 
   if (isSubmitted) {
     return (
-      // Focus moves here because the focused submit button is gone.
       <p
         className={styles.submitted}
         tabIndex={-1}
         ref={(element) => element?.focus()}
       >
-        Thanks! Your note will appear once approved.
+        Message received! Your note will appear here once approved. Thanks for
+        stopping by :)
       </p>
     );
   }
