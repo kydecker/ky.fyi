@@ -55,7 +55,8 @@
   position: relative;
 }
 
-.warning {
+.warning,
+.success {
   position: absolute;
   font-size: var(--step--1);
   font-family: var(--font-sans);
@@ -65,8 +66,15 @@
   right: -2ch;
   bottom: 0;
   transform: translateY(100%) rotate(-2deg);
-  background-color: var(--red-9);
   color: var(--white-a12);
+}
+
+.warning {
+  background-color: var(--red-9);
+}
+
+.success {
+  background-color: var(--black-a12);
 }
 
 .bottom {
