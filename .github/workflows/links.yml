@@ -36,7 +36,7 @@ jobs:
         continue-on-error: true
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: "--no-progress --accept-timeouts --config .lychee.toml --files-from urls.txt"
+          args: "--no-progress --accept-timeouts --files-from urls.txt"
 
       - name: Create Issue From File
         if: steps.lychee.outputs.exit_code != 0

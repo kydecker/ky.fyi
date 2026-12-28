@@ -37,11 +37,8 @@ scheme = ["https"]
 # When links are available using HTTPS, treat HTTP links as errors.
 require_https = true
 
-# Base URL or website root directory to check relative URLs.
-base_url = "/"
-
-# Root path to use when checking absolute local links, must be an absolute path
-root_dir = ".cloudflare/output/v1/workers/default/assets"
+# Required to parse root-relative links, which are then skipped by `scheme`.
+root_dir = "/"
 
 # Enable the checking of fragments in links (anchor links).
 include_fragments = "full"
