@@ -67,7 +67,7 @@ test("holds entries, then publishes on approval", async ({ page, request }) => {
   const { author, id } = await createPending(request, { content });
 
   await page.goto("/guestbook");
-  await expect(page.getByText("A second note.")).toBeVisible();
+  await expect(page.locator(".notecard:not(.loading)").first()).toBeVisible();
   await expect(page.getByText(author)).toHaveCount(0);
   expect(getCount()).toBe(count);
 

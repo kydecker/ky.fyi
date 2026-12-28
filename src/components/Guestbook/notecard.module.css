@@ -154,6 +154,12 @@
 }
 
 .submitted {
-  flex-basis: 100%;
+  aspect-ratio: 4 / 3;
+  width: 39ch;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  display: grid;
+  place-content: center;
   text-align: center;
 }
