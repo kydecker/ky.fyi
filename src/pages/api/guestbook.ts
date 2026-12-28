@@ -1,3 +1,4 @@
+import { waitUntil } from "cloudflare:workers";
 import type { APIRoute } from "astro";
 import {
   AUTHOR_MAX_LENGTH,
@@ -6,10 +7,9 @@ import {
 } from "../../components/Guestbook/constants";
 import { insertGuestbookEntry } from "../../db/queries/insert";
 import { hasRecentEntryFromIp } from "../../db/queries/select";
+import { notifyPendingEntries } from "../../helpers/notifyGuestbook";
 
 export const prerender = false;
-
-const SPAM_FILTER_STRINGS = ["<a href", "href="];
 
 const invalid = () =>
   Response.json({ error: "Invalid request" }, { status: 400 });
@@ -30,6 +30,7 @@ export const POST = (async ({ request, clientAddress }) => {
     typeof content !== "string" ||
     content.length > CONTENT_MAX_LENGTH ||
     typeof url !== "string" ||
+    (url && !URL.parse(url)?.protocol.match(/^https?:$/)) ||
     typeof theme !== "string"
   ) {
     return invalid();
@@ -57,9 +58,14 @@ export const POST = (async ({ request, clientAddress }) => {
     content,
     url: url || undefined,
     theme: themeNum,
-    isSpam: SPAM_FILTER_STRINGS.some((str) => content.includes(str)),
     ip: clientAddress || undefined,
   });
+
+  waitUntil(
+    notifyPendingEntries(new URL(request.url).origin).catch((error) =>
+      console.error("Guestbook notification failed", error),
+    ),
+  );
 
   return Response.json({ success: true }, { status: 201 });
 }) satisfies APIRoute;

@@ -26,6 +26,7 @@ _site/
 
 # Do not commit .env files or any files that end with `.env`
 *.env
+.dev.vars*
 
 # IntelliJ/WebStorm stuff
 .idea

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+process.env.GUESTBOOK_NOTIFY_TO = "test@example.com";
+process.env.GUESTBOOK_REVIEW_SECRET = "playwright-review-secret";
+
 export default defineConfig({
   testDir: ".",
   testMatch: "**/*.spec.ts",

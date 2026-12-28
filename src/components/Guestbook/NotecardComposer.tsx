@@ -16,6 +16,7 @@ export const NotecardComposer = () => {
   const [selectedTheme, setSelectedTheme] = useState(1);
   const [contentValue, setContentValue] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const totalThemes = Object.keys(NOTECARD_THEMES).length;
@@ -79,7 +80,7 @@ export const NotecardComposer = () => {
       });
 
       if (res.ok) {
-        window.location.href = "/guestbook";
+        setIsSubmitted(true);
         return;
       }
 
@@ -93,6 +94,19 @@ export const NotecardComposer = () => {
       setIsSubmitting(false);
     }
   };
+
+  if (isSubmitted) {
+    return (
+      <p
+        className={styles.submitted}
+        tabIndex={-1}
+        ref={(element) => element?.focus()}
+      >
+        Message received! Your note will appear here once approved. Thanks for
+        stopping by :)
+      </p>
+    );
+  }
 
   return (
     <form method="POST" onSubmit={handleSubmit}>

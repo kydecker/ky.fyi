@@ -1,5 +1,7 @@
 import { bindings, defineConfig } from "cf/config";
 
+export const GUESTBOOK_DB_ID = "6d727414-70fc-4836-84c5-9e08b6ce2565";
+
 export default defineConfig({
   worker: {
     name: "ky",
@@ -12,8 +14,11 @@ export default defineConfig({
     env: {
       GUESTBOOK_DB: bindings.d1({
         name: "guestbook",
-        id: "6d727414-70fc-4836-84c5-9e08b6ce2565",
+        id: GUESTBOOK_DB_ID,
       }),
+      EMAIL: bindings.sendEmail(),
+      GUESTBOOK_NOTIFY_TO: bindings.secret(),
+      GUESTBOOK_REVIEW_SECRET: bindings.secret(),
     },
   },
 });

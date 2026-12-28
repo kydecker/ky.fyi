@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, not, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, not, sql } from "drizzle-orm";
 import { getDb } from "../index";
 import { guestbookStatsTable, guestbookTable } from "../schema";
 
@@ -27,6 +27,15 @@ export async function getGuestbookCount() {
     .where(eq(guestbookStatsTable.id, 1))
     .get();
   return row?.count ?? 0;
+}
+
+export async function getPendingEntries() {
+  const db = await getDb();
+  return db
+    .select()
+    .from(guestbookTable)
+    .where(isNull(guestbookTable.isSpam))
+    .orderBy(desc(guestbookTable.timestamp));
 }
 
 export async function hasRecentEntryFromIp(ip: string) {

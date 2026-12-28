@@ -42,19 +42,19 @@ const sortedPosts = posts.sort(
   </section>
   <section>
     <Center>
-      <h2>Projects</h2>
+      <h2><a href="/projects">Projects</a></h2>
       <ProjectList items={projects} />
     </Center>
   </section>
   <section>
     <Center>
-      <h2>Writing</h2>
+      <h2><a href="/posts">Writing</a></h2>
       <PostList posts={sortedPosts} />
     </Center>
   </section>
   <section>
     <Center>
-      <h2>From the guestbook</h2>
+      <h2><a href="/guestbook">From the guestbook</a></h2>
     </Center>
     <GuestbookFeed />
   </section>
@@ -81,6 +81,10 @@ const sortedPosts = posts.sort(
 </script>
 
 <style>
+  h2 a {
+    text-decoration: none;
+  }
+
   .home {
     display: flex;
     flex-direction: column;
