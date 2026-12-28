@@ -32,7 +32,6 @@ jobs:
       - name: Install dependencies
         run: pnpm i
 
-      # Check the build, since fetching the live sitemap fails on GitHub runners.
       - name: Build site
         run: pnpm exec astro build
 
