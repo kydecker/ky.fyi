@@ -6,6 +6,7 @@
       "!pnpm-lock.yaml",
       "!**/build",
       "!**/dist",
+      "!**/.cloudflare",
       "!**/node_modules",
       "!**/playwright-report",
       "!**/test-results",

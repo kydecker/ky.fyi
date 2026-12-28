@@ -3,18 +3,14 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "typeRoots": [
-      "./src/types",
-      "./node_modules/@types",
-      "./public/scripts",
-      "./worker-configuration.d.ts"
-    ]
+    "typeRoots": ["./src/types", "./node_modules/@types", "./public/scripts"]
   },
 
   "include": [
     "astro.config.ts",
     "./src/types/*.d.ts",
     ".astro/types.d.ts",
+    ".cloudflare/types",
     "**/*"
   ],
   "exclude": [

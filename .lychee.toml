@@ -41,7 +41,7 @@ require_https = true
 base_url = "/"
 
 # Root path to use when checking absolute local links, must be an absolute path
-root_dir = "dist/client"
+root_dir = ".cloudflare/output/v1/workers/default/assets"
 
 # Enable the checking of fragments in links (anchor links).
 include_fragments = "full"
