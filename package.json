@@ -23,7 +23,8 @@
     "test": "playwright test",
     "check-links": "astro build && lychee .cloudflare/output",
     "knip": "knip",
-    "db:seed:local": "cf d1 migrations apply 6d727414-70fc-4836-84c5-9e08b6ce2565 --local && cf d1 raw 6d727414-70fc-4836-84c5-9e08b6ce2565 --local --sql \"$(cat tests/fixtures/guestbook-seed.sql)\"",
+    "db:migrate:local": "cf d1 migrations apply 6d727414-70fc-4836-84c5-9e08b6ce2565 --local",
+    "db:seed:local": "pnpm db:migrate:local && pnpm db:migrate:local --dir tests/fixtures",
     "deploy": "cf deploy --prebuilt",
     "versions-upload": "cf workers versions create --prebuilt"
   },
