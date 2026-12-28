@@ -13,7 +13,7 @@ export async function notifyPendingEntries(origin: string) {
 
   const sections = entries.map(
     ({ id, author, url, content }) => `${quote(
-      `From: ${author}\nURL: ${url ?? "none"}\n\n${content}`,
+      `From: ${author}${url ? ` (${url})` : ""}\n\n${content}`,
     )}
 
 Approve: ${getReviewUrl(secret, origin, id, "approve")}
