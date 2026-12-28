@@ -32,12 +32,7 @@ export async function getGuestbookCount() {
 export async function getPendingEntries() {
   const db = await getDb();
   return db
-    .select({
-      id: guestbookTable.id,
-      author: guestbookTable.author,
-      url: guestbookTable.url,
-      content: guestbookTable.content,
-    })
+    .select()
     .from(guestbookTable)
     .where(isNull(guestbookTable.isSpam))
     .orderBy(desc(guestbookTable.timestamp));

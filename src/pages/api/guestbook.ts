@@ -11,9 +11,6 @@ import { notifyPendingEntries } from "../../helpers/notifyGuestbook";
 
 export const prerender = false;
 
-const isHttpUrl = (url: string) =>
-  ["http:", "https:"].includes(URL.parse(url)?.protocol ?? "");
-
 const invalid = () =>
   Response.json({ error: "Invalid request" }, { status: 400 });
 
@@ -33,7 +30,7 @@ export const POST = (async ({ request, clientAddress }) => {
     typeof content !== "string" ||
     content.length > CONTENT_MAX_LENGTH ||
     typeof url !== "string" ||
-    (url && !isHttpUrl(url)) ||
+    (url && !URL.parse(url)?.protocol.match(/^https?:$/)) ||
     typeof theme !== "string"
   ) {
     return invalid();

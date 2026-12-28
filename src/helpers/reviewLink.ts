@@ -1,59 +1,30 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
 export type ReviewAction = "approve" | "spam";
 
-const encoder = new TextEncoder();
-
-const getKey = (secret: string) => {
+const sign = (secret: string, id: number, action: string) => {
   if (!secret) throw new Error("GUESTBOOK_REVIEW_SECRET is not set");
-  return crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign", "verify"],
-  );
+  return createHmac("sha256", secret)
+    .update(`guestbook-review:${id}:${action}`)
+    .digest();
 };
 
-const getMessage = (id: number, action: ReviewAction) =>
-  encoder.encode(`guestbook-review:${id}:${action}`);
-
-export async function getReviewUrl(
+export const getReviewUrl = (
   secret: string,
   origin: string,
   id: number,
   action: ReviewAction,
-) {
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    await getKey(secret),
-    getMessage(id, action),
-  );
-  const url = new URL("/api/guestbook/review", origin);
-  url.searchParams.set("id", String(id));
-  url.searchParams.set("action", action);
-  url.searchParams.set("sig", Buffer.from(signature).toString("hex"));
-  return url.href;
-}
+) =>
+  `${origin}/api/guestbook/review?id=${id}&action=${action}&sig=${sign(secret, id, action).toString("hex")}`;
 
-/** Returns the signed review, or null if the link or secret is invalid. */
-export async function verifyReviewUrl(secret: string, url: URL) {
-  const id = Number(url.searchParams.get("id"));
-  const action = url.searchParams.get("action");
-  const signature = url.searchParams.get("sig");
-
-  if (
-    !secret ||
-    !signature ||
-    !Number.isSafeInteger(id) ||
-    (action !== "approve" && action !== "spam")
-  ) {
-    return null;
-  }
-
-  const isValid = await crypto.subtle.verify(
-    "HMAC",
-    await getKey(secret),
-    Buffer.from(signature, "hex"),
-    getMessage(id, action),
-  );
-  return isValid ? { id, action } : null;
+export function verifyReviewUrl(secret: string, { searchParams }: URL) {
+  if (!secret) return null;
+  const id = Number(searchParams.get("id"));
+  const action = searchParams.get("action") ?? "";
+  const signature = Buffer.from(searchParams.get("sig") ?? "", "hex");
+  const expected = sign(secret, id, action);
+  const isValid =
+    signature.length === expected.length &&
+    timingSafeEqual(signature, expected);
+  return isValid ? { id, isSpam: action === "spam" } : null;
 }

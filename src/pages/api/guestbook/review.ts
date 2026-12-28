@@ -12,14 +12,12 @@ const respond = (message: string, status = 200) =>
   });
 
 export const GET = (async ({ url }) => {
-  const review = await verifyReviewUrl(env.GUESTBOOK_REVIEW_SECRET, url);
+  const review = verifyReviewUrl(env.GUESTBOOK_REVIEW_SECRET, url);
   if (!review) return respond("This review link is invalid.", 403);
 
-  const isSpam = review.action === "spam";
-  if (!(await reviewGuestbookEntry(review.id, isSpam))) {
-    return respond("This entry has already been reviewed.");
-  }
-  return respond(isSpam ? "Entry marked as spam." : "Entry approved.");
+  const isSaved = await reviewGuestbookEntry(review.id, review.isSpam);
+  if (!isSaved) return respond("This entry has already been reviewed.");
+  return respond(review.isSpam ? "Entry marked as spam." : "Entry approved.");
 }) satisfies APIRoute;
 
 // Without this, Astro answers HEAD requests by running GET.

@@ -7,34 +7,30 @@ import {
   type ReviewAction,
   verifyReviewUrl,
 } from "../src/helpers/reviewLink";
-import { REVIEW_SECRET } from "./constants";
 
 test.describe.configure({ mode: "serial" });
 
 const ORIGIN = "http://localhost:4321";
+const SECRET = process.env.GUESTBOOK_REVIEW_SECRET ?? "";
 
-const query = <T>(sql: string): T[] => {
+const queryRow = (sql: string) => {
   const output = execFileSync(
     "pnpm",
     // biome-ignore format: one command
     ["exec", "cf", "d1", "raw", GUESTBOOK_DB_ID, "--local", "--quiet", "--sql", sql],
     { encoding: "utf8" },
   );
-  const [{ results }] = JSON.parse(output);
-  return results.rows.map((row: unknown[]) =>
-    Object.fromEntries(
-      results.columns.map((column: string, i: number) => [column, row[i]]),
-    ),
-  );
+  return JSON.parse(output)[0].results.rows[0] ?? [];
 };
 
-const getEntry = (author: string) =>
-  query<{ id: number; isSpam: number | null }>(
+const getEntry = (author: string) => {
+  const [id, isSpam] = queryRow(
     `SELECT id, isSpam FROM guestbook WHERE author = '${author}'`,
-  )[0];
+  );
+  return { id, isSpam };
+};
 
-const getCount = () =>
-  query<{ visible: number }>("SELECT visible FROM guestbook_stats")[0].visible;
+const getCount = () => queryRow("SELECT visible FROM guestbook_stats")[0];
 
 const submit = async (
   request: APIRequestContext,
@@ -63,20 +59,19 @@ const createPending = async (
 };
 
 const reviewUrl = (id: number, action: ReviewAction) =>
-  getReviewUrl(REVIEW_SECRET, ORIGIN, id, action);
+  getReviewUrl(SECRET, ORIGIN, id, action);
 
 test("holds entries, then publishes on approval", async ({ page, request }) => {
   const count = getCount();
   const content = '<a href="https://example.com">hi</a>';
   const { author, id } = await createPending(request, { content });
-  const approve = await reviewUrl(id, "approve");
 
   await page.goto("/guestbook");
   await expect(page.getByText("A second note.")).toBeVisible();
   await expect(page.getByText(author)).toHaveCount(0);
   expect(getCount()).toBe(count);
 
-  const response = await request.get(approve);
+  const response = await request.get(reviewUrl(id, "approve"));
   expect(await response.text()).toBe("Entry approved.");
   expect(response.headers()["cache-control"]).toBe("no-store");
   expect(getEntry(author).isSpam).toBe(0);
@@ -87,7 +82,7 @@ test("holds entries, then publishes on approval", async ({ page, request }) => {
   await expect(card.getByText(content)).toBeVisible();
 
   for (const action of ["approve", "spam"] as const) {
-    const used = await request.get(await reviewUrl(id, action));
+    const used = await request.get(reviewUrl(id, action));
     expect(await used.text()).toContain("already been reviewed");
   }
   expect(getEntry(author).isSpam).toBe(0);
@@ -96,7 +91,7 @@ test("holds entries, then publishes on approval", async ({ page, request }) => {
 test("marking as spam keeps an entry hidden", async ({ request }) => {
   const count = getCount();
   const { author, id } = await createPending(request);
-  const response = await request.get(await reviewUrl(id, "spam"));
+  const response = await request.get(reviewUrl(id, "spam"));
   expect(await response.text()).toBe("Entry marked as spam.");
   expect(getEntry(author).isSpam).toBe(1);
   expect(getCount()).toBe(count);
@@ -104,7 +99,7 @@ test("marking as spam keeps an entry hidden", async ({ request }) => {
 
 test("simultaneous decisions save only one", async ({ request }) => {
   const { id } = await createPending(request);
-  const urls = [await reviewUrl(id, "approve"), await reviewUrl(id, "spam")];
+  const urls = [reviewUrl(id, "approve"), reviewUrl(id, "spam")];
   const bodies = await Promise.all(
     urls.map(async (url) => (await request.get(url)).text()),
   );
@@ -114,7 +109,7 @@ test("simultaneous decisions save only one", async ({ request }) => {
 
 test("denies altered links and HEAD requests", async ({ request }) => {
   const { author, id } = await createPending(request);
-  const valid = await reviewUrl(id, "approve");
+  const valid = reviewUrl(id, "approve");
 
   for (const [key, value] of [
     ["id", String(id + 1)],
@@ -127,7 +122,7 @@ test("denies altered links and HEAD requests", async ({ request }) => {
   }
   expect((await request.head(valid)).status()).toBe(405);
   expect(getEntry(author).isSpam).toBeNull();
-  expect(await verifyReviewUrl("", new URL(valid))).toBeNull();
+  expect(verifyReviewUrl("", new URL(valid))).toBeNull();
 });
 
 test("rejects URLs that are not http(s)", async ({ request }) => {
@@ -135,7 +130,7 @@ test("rejects URLs that are not http(s)", async ({ request }) => {
     url: "javascript:alert(1)",
   });
   expect(response.status()).toBe(400);
-  expect(getEntry(author)).toBeUndefined();
+  expect(getEntry(author).id).toBeUndefined();
 });
 
 test("composer confirms that a note is held", async ({ page }) => {

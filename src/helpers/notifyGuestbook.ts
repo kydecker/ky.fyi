@@ -2,28 +2,22 @@ import { env } from "cloudflare:workers";
 import { getPendingEntries } from "../db/queries/select";
 import { getReviewUrl } from "./reviewLink";
 
-const singleLine = (text: string) => text.replace(/\s+/g, " ");
-
 // Quoted so that visitor text can't pass for the review links.
-const quote = (text: string) => text.replace(/^/gm, "> ");
+const quote = (text: string) =>
+  text.replace(/\r\n?/g, "\n").replace(/^/gm, "> ");
 
 export async function notifyPendingEntries(origin: string) {
   const secret = env.GUESTBOOK_REVIEW_SECRET;
   const entries = await getPendingEntries();
   if (entries.length === 0) return;
 
-  const sections = await Promise.all(
-    entries.map(async ({ id, author, url, content }) =>
-      [
-        quote(`From: ${singleLine(author)}`),
-        ...(url ? [quote(`URL: ${singleLine(url)}`)] : []),
-        ">",
-        quote(content.replace(/\r\n?/g, "\n")),
-        "",
-        `Approve: ${await getReviewUrl(secret, origin, id, "approve")}`,
-        `Mark as spam: ${await getReviewUrl(secret, origin, id, "spam")}`,
-      ].join("\n"),
-    ),
+  const sections = entries.map(
+    ({ id, author, url, content }) => `${quote(
+      `From: ${author}\nURL: ${url ?? "none"}\n\n${content}`,
+    )}
+
+Approve: ${getReviewUrl(secret, origin, id, "approve")}
+Mark as spam: ${getReviewUrl(secret, origin, id, "spam")}`,
   );
 
   await env.EMAIL.send({
