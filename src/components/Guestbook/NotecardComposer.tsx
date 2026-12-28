@@ -71,7 +71,6 @@ export const NotecardComposer = () => {
     const formData = new FormData(form);
 
     setErrorMessage(null);
-    setIsSubmitted(false);
     setIsSubmitting(true);
 
     try {
@@ -81,8 +80,6 @@ export const NotecardComposer = () => {
       });
 
       if (res.ok) {
-        form.reset();
-        setContentValue("");
         setIsSubmitted(true);
         return;
       }
@@ -97,6 +94,19 @@ export const NotecardComposer = () => {
       setIsSubmitting(false);
     }
   };
+
+  if (isSubmitted) {
+    return (
+      // Focus moves here because the focused submit button is gone.
+      <p
+        className={styles.submitted}
+        tabIndex={-1}
+        ref={(element) => element?.focus()}
+      >
+        Thanks! Your note will appear once approved.
+      </p>
+    );
+  }
 
   return (
     <form method="POST" onSubmit={handleSubmit}>
@@ -124,13 +134,6 @@ export const NotecardComposer = () => {
             disabled={isSubmitting}
           />
           {errorMessage && <div className={styles.warning}>{errorMessage}</div>}
-          <div role="status">
-            {isSubmitted && (
-              <div className={styles.success}>
-                Thanks! Your note will appear once approved.
-              </div>
-            )}
-          </div>
         </div>
         <div className={styles.bottom}>
           <label htmlFor="author" hidden>

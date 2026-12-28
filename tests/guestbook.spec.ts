@@ -142,7 +142,8 @@ test("composer confirms that a note is held", async ({ page }) => {
   await page.getByLabel("Message").fill("Hello");
   await page.getByLabel("Your name").fill("Tester");
   await page.locator('main button[type="submit"]').click();
-  await expect(page.getByRole("status")).toHaveText(
-    "Thanks! Your note will appear once approved.",
-  );
+  await expect(
+    page.getByText("Thanks! Your note will appear once approved."),
+  ).toBeFocused();
+  await expect(page.getByLabel("Message")).toHaveCount(0);
 });

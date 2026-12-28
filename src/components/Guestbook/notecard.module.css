@@ -55,8 +55,7 @@
   position: relative;
 }
 
-.warning,
-.success {
+.warning {
   position: absolute;
   font-size: var(--step--1);
   font-family: var(--font-sans);
@@ -66,15 +65,8 @@
   right: -2ch;
   bottom: 0;
   transform: translateY(100%) rotate(-2deg);
-  color: var(--white-a12);
-}
-
-.warning {
   background-color: var(--red-9);
-}
-
-.success {
-  background-color: var(--black-a12);
+  color: var(--white-a12);
 }
 
 .bottom {
@@ -159,4 +151,9 @@
       transform: rotateY(10deg);
     }
   }
+}
+
+.submitted {
+  flex-basis: 100%;
+  text-align: center;
 }
