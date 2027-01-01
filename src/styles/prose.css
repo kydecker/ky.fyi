@@ -1,3 +1,4 @@
+/* Add `.not-content` to a block to opt its descendants out of prose styles. */
 .prose {
   --gutter: var(--space-xl);
   --content-max: 860px;
@@ -9,328 +10,308 @@
   /* Override default Expressive Code inline padding */
   --ec-codePadInl: var(--gutter);
   --ec-codePadBlk: 1.25rem;
-}
 
-.prose,
-.prose > figure {
-  display: grid;
-  grid-template-columns:
-    [full-start] var(--full)
-    [feature-start] var(--feature)
-    [popout-start] var(--popout)
-    [content-start] var(--content) [content-end]
-    var(--popout) [popout-end]
-    var(--feature) [feature-end]
-    var(--full) [full-end];
-}
-
-.prose > *,
-.prose > figure > * {
-  grid-column: content;
-}
-
-.prose a {
-  text-indent: 0;
-}
-
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4,
-.prose h5,
-.prose h6 {
-  text-wrap: pretty;
-  scroll-margin-top: var(--space-3xl);
-  clear: both;
-}
-
-.prose h2 a,
-.prose h3 a,
-.prose h4 a,
-.prose h5 a,
-.prose h6 a {
-  text-decoration: none;
-}
-
-.prose h2,
-.prose h3,
-.prose h4 {
-  margin-block-end: var(--space-m);
-}
-
-.prose :not(hr) + h2:not(:first-child) {
-  margin-top: var(--space-3xl);
-}
-
-.prose h3 {
-  margin-top: var(--space-2xl);
-}
-
-.prose p + p {
-  text-indent: 1.3em;
-}
-
-.prose * + ul,
-.prose * + ol,
-.prose * + blockquote {
-  margin-top: var(--space-l);
-}
-
-.prose ul + p,
-.prose ol + p,
-.prose blockquote + p {
-  margin-top: var(--space-l);
-}
-
-.prose ul,
-.prose ol {
-  list-style-type: none;
-  padding-left: 1.3em;
-  margin-bottom: 0;
-}
-
-.prose ul ul,
-.prose ol ol {
-  margin-top: 0;
-}
-
-.prose li {
-  position: relative;
-}
-
-.prose li::before {
-  position: absolute;
-  width: 1.3em;
-  left: -1.3em;
-}
-
-.prose ul li::before {
-  font-family: var(--font-sans);
-  content: "◆";
-  transform: scale(0.5);
-  transform-origin: left;
-}
-
-.prose ol li::before {
-  font-family: var(--font-sans);
-  content: counter(list-item);
-  font-variant-numeric: tabular-nums;
-}
-
-.prose .expressive-code {
-  margin-block: var(--space-l);
-  grid-column: popout;
-
-  @media (width < 860px) {
-    grid-column: full;
+  &,
+  > figure {
+    display: grid;
+    grid-template-columns:
+      [full-start] var(--full)
+      [feature-start] var(--feature)
+      [popout-start] var(--popout)
+      [content-start] var(--content) [content-end]
+      var(--popout) [popout-end]
+      var(--feature) [feature-end]
+      var(--full) [full-end];
   }
-}
 
-.prose .expressive-code .frame {
-  box-shadow: none;
-}
-
-.prose :not(pre) code {
-  background-color: var(--gray-4);
-  padding: 0.1em 0.15em;
-}
-
-.prose abbr {
-  border-bottom: none;
-  text-decoration: dotted underline;
-  text-decoration-color: var(--gray-a8);
-  text-underline-offset: 0.1em;
-  position: relative;
-  cursor: help;
-}
-
-.prose blockquote {
-  border-left: 2px solid var(--gray-7);
-  padding-left: var(--space-l);
-  hanging-punctuation: first;
-  margin-bottom: 0;
-}
-
-.prose blockquote cite {
-  display: block;
-  font-style: normal;
-}
-
-.prose blockquote cite::before {
-  content: "—";
-  color: var(--gray-11);
-  margin-inline-end: var(--space-xs);
-}
-
-.prose blockquote.pull {
-  border: none;
-  font-size: var(--step-1);
-  padding-block: var(--space-m);
-}
-
-.prose sup,
-.prose sub {
-  vertical-align: baseline;
-  position: relative;
-  top: -0.3em;
-}
-
-.prose sub {
-  top: 0.3em;
-}
-
-.prose > figure {
-  margin-block-start: var(--space-2xl);
-  grid-column: full;
-  clear: both;
-}
-
-.prose > figure + *:not(h2) {
-  margin-block-start: var(--space-2xl);
-}
-
-.prose .two-up {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-2xs);
-}
-
-.prose .two-up > * {
-  flex: 1;
-}
-
-.prose figure img,
-.prose figure video,
-.prose figure .two-up {
-  max-inline-size: 100%;
-  margin-inline: auto;
-}
-
-.prose figure:not(.inset) img {
-  background: var(--gray-4);
-}
-
-.prose figure.popout > *:not(figcaption),
-.prose > .sticky-pair.popout {
-  grid-column: popout;
-
-  @media (width < 860px) {
-    grid-column: full;
+  > *,
+  > figure > * {
+    grid-column: content;
   }
-}
 
-.prose figure.feature > *:not(figcaption),
-.prose > .sticky-pair.feature {
-  grid-column: feature;
-
-  @media (width < 860px) {
-    grid-column: full;
+  a:not(:where(.not-content *)) {
+    text-indent: 0;
   }
-}
 
-.prose figure.full > *:not(figcaption),
-.prose > .sticky-pair.full {
-  grid-column: full;
-}
-
-.prose figure.inset > *:not(figcaption) {
-  background-color: var(--gray-3);
-  padding: var(--gutter);
-
-  @media (width < 860px) {
-    grid-column: full;
+  :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+    text-wrap: pretty;
+    scroll-margin-top: var(--space-3xl);
+    clear: both;
   }
-}
 
-.prose figcaption {
-  font-size: var(--step--1);
-  margin-block-start: var(--space-s);
-  grid-column: content;
-  display: flex;
-}
-
-.prose .two-col {
-  columns: 2;
-  column-gap: var(--space-xl);
-  margin-block: var(--space-xl);
-}
-
-@media (width < 400px) {
-  .prose .two-col {
-    columns: 1;
+  :is(h2, h3, h4, h5, h6) a:not(:where(.not-content *)) {
+    text-decoration: none;
   }
-}
 
-.prose .two-col figure {
-  break-inside: avoid;
-  margin-block-end: var(--space-xl);
-}
+  :is(h2, h3, h4):not(:where(.not-content *)) {
+    margin-block-end: var(--space-m);
+  }
 
-.prose .float {
-  clear: both;
-  margin: unset;
-  margin-block-end: var(--space-l);
+  :not(hr) + h2:not(:first-child):not(:where(.not-content *)) {
+    margin-top: var(--space-3xl);
+  }
 
-  &.left {
-    @media (width > 400px) {
-      float: left;
-      margin-inline-end: var(--space-2xl);
-      max-width: 50%;
+  h3:not(:where(.not-content *)) {
+    margin-top: var(--space-2xl);
+  }
+
+  p + p:not(:where(.not-content *)) {
+    text-indent: 1.3em;
+  }
+
+  * + :is(ul, ol, blockquote):not(:where(.not-content *)) {
+    margin-top: var(--space-l);
+  }
+
+  :is(ul, ol, blockquote) + p:not(:where(.not-content *)) {
+    margin-top: var(--space-l);
+  }
+
+  :is(ul, ol):not(:where(.not-content *)) {
+    list-style-type: none;
+    padding-left: 1.3em;
+    margin-bottom: 0;
+  }
+
+  ul ul:not(:where(.not-content *)),
+  ol ol:not(:where(.not-content *)) {
+    margin-top: 0;
+  }
+
+  li:not(:where(.not-content *)) {
+    position: relative;
+  }
+
+  li:not(:where(.not-content *))::before {
+    position: absolute;
+    width: 1.3em;
+    left: -1.3em;
+  }
+
+  ul li:not(:where(.not-content *))::before {
+    font-family: var(--font-sans);
+    content: "◆";
+    transform: scale(0.5);
+    transform-origin: left;
+  }
+
+  ol li:not(:where(.not-content *))::before {
+    font-family: var(--font-sans);
+    content: counter(list-item);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .expressive-code:not(:where(.not-content *)) {
+    margin-block: var(--space-l);
+    grid-column: popout;
+
+    @media (width < 860px) {
+      grid-column: full;
     }
   }
 
-  &.right {
-    @media (width > 400px) {
-      float: right;
-      margin-inline-start: var(--space-2xl);
-      max-width: 50%;
+  .expressive-code .frame:not(:where(.not-content *)) {
+    box-shadow: none;
+  }
+
+  :not(pre) code:not(:where(.not-content *)) {
+    background-color: var(--gray-4);
+    padding: 0.1em 0.15em;
+  }
+
+  abbr:not(:where(.not-content *)) {
+    border-bottom: none;
+    text-decoration: dotted underline;
+    text-decoration-color: var(--gray-a8);
+    text-underline-offset: 0.1em;
+    position: relative;
+    cursor: help;
+  }
+
+  blockquote:not(:where(.not-content *)) {
+    border-left: 2px solid var(--gray-7);
+    padding-left: var(--space-l);
+    hanging-punctuation: first;
+    margin-bottom: 0;
+  }
+
+  blockquote cite:not(:where(.not-content *)) {
+    display: block;
+    font-style: normal;
+  }
+
+  blockquote cite:not(:where(.not-content *))::before {
+    content: "—";
+    color: var(--gray-11);
+    margin-inline-end: var(--space-xs);
+  }
+
+  blockquote.pull:not(:where(.not-content *)) {
+    border: none;
+    font-size: var(--step-1);
+    padding-block: var(--space-m);
+  }
+
+  :is(sup, sub):not(:where(.not-content *)) {
+    vertical-align: baseline;
+    position: relative;
+    top: -0.3em;
+  }
+
+  sub:not(:where(.not-content *)) {
+    top: 0.3em;
+  }
+
+  > figure {
+    margin-block-start: var(--space-2xl);
+    grid-column: full;
+    clear: both;
+  }
+
+  > figure + *:not(h2) {
+    margin-block-start: var(--space-2xl);
+  }
+
+  .two-up:not(:where(.not-content *)) {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2xs);
+  }
+
+  .two-up > *:not(:where(.not-content *)) {
+    flex: 1;
+  }
+
+  figure :is(img, video):not(:where(.not-content *)),
+  figure .two-up:not(:where(.not-content *)) {
+    max-inline-size: 100%;
+    margin-inline: auto;
+  }
+
+  figure:not(.inset) img:not(:where(.not-content *)) {
+    background: var(--gray-4);
+  }
+
+  figure.popout:not(:where(.not-content *)) > *:not(figcaption),
+  > .sticky-pair.popout {
+    grid-column: popout;
+
+    @media (width < 860px) {
+      grid-column: full;
     }
   }
-}
 
-.prose hr {
-  border: 0;
-  color: var(--gray-12);
-  margin-block: var(--space-2xl);
-  text-align: center;
+  figure.feature:not(:where(.not-content *)) > *:not(figcaption),
+  > .sticky-pair.feature {
+    grid-column: feature;
 
-  &::before {
-    content: "⁕ ⁕ ⁕";
+    @media (width < 860px) {
+      grid-column: full;
+    }
   }
-}
 
-.prose > aside {
-  background-color: var(--gray-3);
-  padding: var(--gutter);
-  grid-column: popout;
-  margin-block: var(--space-xl);
-
-  @media (width < 620px) {
-    width: 100%;
+  figure.full:not(:where(.not-content *)) > *:not(figcaption),
+  > .sticky-pair.full {
     grid-column: full;
   }
-}
 
-.prose > hr + aside {
-  margin-top: 0;
-}
+  figure.inset:not(:where(.not-content *)) > *:not(figcaption) {
+    background-color: var(--gray-3);
+    padding: var(--gutter);
 
-.prose > aside + aside,
-.prose > aside:first-child {
-  margin-top: 0;
-}
+    @media (width < 860px) {
+      grid-column: full;
+    }
+  }
 
-.prose {
-  details {
+  figcaption:not(:where(.not-content *)) {
+    font-size: var(--step--1);
+    margin-block-start: var(--space-s);
+    grid-column: content;
+    display: flex;
+  }
+
+  .two-col:not(:where(.not-content *)) {
+    columns: 2;
+    column-gap: var(--space-xl);
+    margin-block: var(--space-xl);
+  }
+
+  @media (width < 400px) {
+    .two-col:not(:where(.not-content *)) {
+      columns: 1;
+    }
+  }
+
+  .two-col figure:not(:where(.not-content *)) {
+    break-inside: avoid;
+    margin-block-end: var(--space-xl);
+  }
+
+  .float:not(:where(.not-content *)) {
+    clear: both;
+    margin: unset;
+    margin-block-end: var(--space-l);
+
+    &.left {
+      @media (width > 400px) {
+        float: left;
+        margin-inline-end: var(--space-2xl);
+        max-width: 50%;
+      }
+    }
+
+    &.right {
+      @media (width > 400px) {
+        float: right;
+        margin-inline-start: var(--space-2xl);
+        max-width: 50%;
+      }
+    }
+  }
+
+  hr:not(:where(.not-content *)) {
+    border: 0;
+    color: var(--gray-12);
+    margin-block: var(--space-2xl);
+    text-align: center;
+
+    &::before {
+      content: "⁕ ⁕ ⁕";
+    }
+  }
+
+  > aside {
+    background-color: var(--gray-3);
+    padding: var(--gutter);
+    grid-column: popout;
+    margin-block: var(--space-xl);
+
+    @media (width < 620px) {
+      width: 100%;
+      grid-column: full;
+    }
+  }
+
+  > hr + aside {
+    margin-top: 0;
+  }
+
+  > aside + aside,
+  > aside:first-child {
+    margin-top: 0;
+  }
+
+  details:not(:where(.not-content *)) {
     margin-block-start: var(--space-m);
 
-    p {
+    p:not(:where(.not-content *)) {
       text-indent: 0;
       margin-block-start: var(--space-m);
     }
   }
 
-  summary {
+  summary:not(:where(.not-content *)) {
     display: inline-flex;
     list-style: none;
     cursor: pointer;
@@ -372,20 +353,20 @@
     }
   }
 
-  details[open] > summary {
+  details[open] > summary:not(:where(.not-content *)) {
     color: var(--gray-12);
     font-weight: var(--font-weight-bold);
   }
 
-  details[open] > summary::before {
+  details[open] > summary:not(:where(.not-content *))::before {
     rotate: 90deg;
   }
 
-  details::details-content {
+  details:not(:where(.not-content *))::details-content {
     padding-inline-start: var(--space-l);
   }
-}
 
-.prose .project-info + p {
-  margin-top: var(--space-2xl);
+  .project-info + p:not(:where(.not-content *)) {
+    margin-top: var(--space-2xl);
+  }
 }
