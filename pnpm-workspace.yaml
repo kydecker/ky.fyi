@@ -1,5 +1,3 @@
-packages:
-  - ky.fyi
 allowBuilds:
   "@parcel/watcher": true
   esbuild: true
