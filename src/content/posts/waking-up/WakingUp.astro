@@ -1,0 +1,67 @@
+---
+---
+
+<div class="waking-up not-content">
+  <ol>
+    <li>
+      <span class="tab-indent">First&hellip; </span>Drink a glass of water. Take
+      any medications.
+    </li>
+    <li>
+      <span class="tab-indent">Then&hellip; </span>Stretch your body. 10
+      minutes. Ideally with a view of the outdoors.
+    </li>
+    <li>
+      <span class="tab-indent">Then&hellip; </span>Quiet your mind.
+      Transcendental meditation, 20 minutes.
+    </li>
+    <li>
+      <span class="tab-indent">Then&hellip; </span>Live your day.
+    </li>
+  </ol>
+  <p>
+    Minds and bodies collect cobwebs throughout the day: <br />
+    Anxiety&hellip; fear&hellip; resentment&hellip; grief&hellip; <br />
+    After waking up, take time to dust off your cobwebs.
+  </p>
+  <p>Do not touch your phone or engage in other addictive habits beforehand.</p>
+  <p>
+    How you start your day sets the tone for how you live your day. <br />
+    How you live your days is how you live your life. <br />
+    Life is maintenance. There are no shortcuts.
+  </p>
+</div>
+
+<style>
+  .waking-up {
+    --tab: 7ch;
+
+    ol {
+      list-style-type: none;
+      padding-inline-start: var(--tab);
+    }
+
+    p {
+      margin-block-start: var(--space-l);
+      text-indent: calc(var(--tab) * -1);
+      padding-inline-start: var(--tab);
+    }
+
+    .tab-indent {
+      display: inline-block;
+      text-indent: calc(var(--tab) * -1);
+    }
+
+    @media (width < 600px) {
+      --tab: 3ch;
+
+      br {
+        display: none;
+      }
+
+      .tab-indent {
+        display: block;
+      }
+    }
+  }
+</style>
