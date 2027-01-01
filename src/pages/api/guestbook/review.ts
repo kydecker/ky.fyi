@@ -5,11 +5,10 @@ import { verifyReviewUrl } from "../../../helpers/reviewLink";
 
 export const prerender = false;
 
+const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+
 const respond = (message: string, status = 200) =>
-  new Response(message, {
-    status,
-    headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
-  });
+  new Response(message, { status, headers });
 
 export const GET = (async ({ url }) => {
   const review = verifyReviewUrl(env.GUESTBOOK_REVIEW_SECRET, url);
@@ -17,7 +16,11 @@ export const GET = (async ({ url }) => {
 
   const isSaved = await reviewGuestbookEntry(review.id, review.isSpam);
   if (!isSaved) return respond("This entry has already been reviewed.");
-  return respond(review.isSpam ? "Entry marked as spam." : "Entry approved.");
+  if (review.isSpam) return respond("Entry marked as spam.");
+  return new Response(null, {
+    status: 303,
+    headers: { ...headers, Location: "/guestbook" },
+  });
 }) satisfies APIRoute;
 
 // Without this, Astro answers HEAD requests by running GET.
