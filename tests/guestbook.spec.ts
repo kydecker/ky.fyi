@@ -71,8 +71,11 @@ test("holds entries, then publishes on approval", async ({ page, request }) => {
   await expect(page.getByText(author)).toHaveCount(0);
   expect(getCount()).toBe(count);
 
-  const response = await request.get(reviewUrl(id, "approve"));
-  expect(await response.text()).toBe("Entry approved.");
+  const response = await request.get(reviewUrl(id, "approve"), {
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(303);
+  expect(response.headers().location).toBe("/guestbook");
   expect(response.headers()["cache-control"]).toBe("no-store");
   expect(getEntry(author).isSpam).toBe(0);
   expect(getCount()).toBe(count + 1);
